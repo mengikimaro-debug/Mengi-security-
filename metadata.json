@@ -1,0 +1,6 @@
+{
+  "name": "Meng Security",
+  "description": "Mfumo wa ulinzi wa simu, usafishaji wa cache na RAM, upoozaji wa CPU, kizuia matangazo na data (VPN), na kufuli ya alama ya kidole kwa Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

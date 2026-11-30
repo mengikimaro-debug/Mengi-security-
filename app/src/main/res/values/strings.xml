@@ -1,0 +1,66 @@
+<resources>
+    <string name="app_name">Meng Security</string>
+    <string name="app_tagline">Ulinzi Kamili &amp; Kasi ya Android</string>
+
+    <!-- Navigation Tabs -->
+    <string name="nav_dashboard">Dashibodi</string>
+    <string name="nav_security">Usalama</string>
+    <string name="nav_thermal">Joto &amp; Kasi</string>
+    <string name="nav_firewall">Kizuia Ads</string>
+    <string name="nav_vault">Kufuli</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_health_title">Hali ya Mfumo</string>
+    <string name="dashboard_smart_clean">Safisha &amp; Boresha Sasa</string>
+    <string name="dashboard_cleaning">Inasafisha mfumo...</string>
+    <string name="dashboard_telemetry_title">Taarifa za Moja kwa Moja</string>
+    <string name="dashboard_battery">Betri</string>
+    <string name="dashboard_ram">Kumbukumbu (RAM)</string>
+    <string name="dashboard_storage">Uhifadhi</string>
+    <string name="dashboard_temperature">Joto la Simu</string>
+    <string name="dashboard_active_shields">Ngao Zinazofanya Kazi</string>
+
+    <!-- Security -->
+    <string name="security_title">Ukaguzi wa Usalama</string>
+    <string name="security_scan_now">Kagua Virusi &amp; Programu</string>
+    <string name="security_scanning">Inakagua programu na mfumo...</string>
+    <string name="security_full_report">Ripoti Kamili ya Usalama</string>
+    <string name="security_share_report">Shiriki Ripoti</string>
+    <string name="security_device_posture">Hali ya Usalama wa Kifaa</string>
+    <string name="security_installed_apps">Ukaguzi wa Programu Zilizosakinishwa</string>
+
+    <!-- Thermal & Cleaner -->
+    <string name="thermal_title">Upoozaji wa CPU &amp; Usafi</string>
+    <string name="thermal_cool_now">Pooza &amp; Punguza Mzigo</string>
+    <string name="thermal_auto_guard">Ulinzi wa Joto Kiotomatiki</string>
+    <string name="thermal_threshold_label">Kiwango cha Tahadhari ya Joto</string>
+    <string name="thermal_recommendations">Mapendekezo ya Kupoza Haraka</string>
+    <string name="cleaner_cache_title">Usafishaji wa Cache &amp; RAM</string>
+    <string name="cleaner_run_now">Safisha Cache &amp; Faili Zisizo Lazima</string>
+
+    <!-- Firewall & Ad Blocker -->
+    <string name="firewall_title">Kizuia Ads &amp; Data (VPN)</string>
+    <string name="firewall_adblock_mode">Kizuia Matangazo (DNS Shield)</string>
+    <string name="firewall_app_block_mode">Kizuia Data kwa Programu</string>
+    <string name="firewall_add_domain">Ongeza Kikoa cha Kuzuia</string>
+    <string name="firewall_blocked_ads">Matangazo Yaliyozuiwa</string>
+
+    <!-- App Lock & System Control -->
+    <string name="vault_title">Kufuli ya Kidole &amp; Udhibiti</string>
+    <string name="vault_biometric_lock">Funga Meng Security kwa Alama ya Kidole</string>
+    <string name="vault_unlock_prompt">Thibitisha kwa Alama ya Kidole</string>
+    <string name="vault_autoclean_title">Usafishaji Kiotomatiki (Background)</string>
+    <string name="vault_system_controls">Udhibiti wa Mfumo wa Android</string>
+    <string name="vault_activity_logs">Kumbukumbu za Matukio</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_security">Tahadhari za Usalama</string>
+    <string name="notif_channel_thermal">Tahadhari za Joto Kali</string>
+    <string name="notif_channel_vpn">Ngao ya VPN (Ads &amp; Data)</string>
+    <string name="notif_channel_memory">Huduma ya RAM &amp; Boost</string>
+    <string name="notif_vpn_running">Meng Security VPN inafanya kazi kulinda data na kuzuia matangazo.</string>
+
+    <!-- Device Administrator / System Authority -->
+    <string name="device_admin_label">Mamlaka ya Mfumo — Meng Security</string>
+    <string name="device_admin_description">Hutoa mamlaka ya mfumo wa Android kufunga skrini papo hapo, kulinda kamera dhidi ya udukuzi, na kufuatilia majaribio ya kufungua simu.</string>
+</resources>
