@@ -75,12 +75,16 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null || true
           set -o pipefail
 
-          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-36.1" "build-tools;36.0.0"
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-36" "platforms;android-36.1" "build-tools;36.0.0"
 
-      - name: Restore debug keystore
+      - name: Restore or generate debug keystore
         run: |
-          if [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
+          if [ -f debug.keystore.base64 ] && [ -s debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore || rm -f debug.keystore
+          fi
+          if [ ! -s debug.keystore ]; then
+            rm -f debug.keystore
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
 
       - name: Setup Gradle
@@ -89,17 +93,30 @@ jobs:
           gradle-version: '9.3.1'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m"
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! gradle assembleDebug --no-daemon --no-configuration-cache --console=plain -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" 2>&1 | tee /tmp/gradle-debug.log; then
+            echo "=== GRADLE FAILURE SUMMARY ==="
+            grep -A 25 "FAILURE: Build failed with an exception" /tmp/gradle-debug.log || tail -n 80 /tmp/gradle-debug.log
+            exit 1
+          fi
 
       - name: Build Signed Release APK & AAB (if signing secrets configured)
+        shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          set -o pipefail
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
-            KEYSTORE_PATH="$PWD/my-upload-key.jks" gradle assembleRelease bundleRelease --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m"
+            if ! KEYSTORE_PATH="$PWD/my-upload-key.jks" gradle assembleRelease bundleRelease --no-daemon --no-configuration-cache --console=plain -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" 2>&1 | tee /tmp/gradle-release.log; then
+              echo "=== GRADLE RELEASE FAILURE SUMMARY ==="
+              grep -A 25 "FAILURE: Build failed with an exception" /tmp/gradle-release.log || tail -n 80 /tmp/gradle-release.log
+              exit 1
+            fi
             echo "RELEASE_BUILT=true" >> "$GITHUB_ENV"
           else
             echo "Signing secrets not configured; releasing debug-signed APK."
