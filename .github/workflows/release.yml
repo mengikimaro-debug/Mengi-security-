@@ -77,7 +77,7 @@ jobs:
 
           "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-36" "platforms;android-36.1" "build-tools;36.0.0"
 
-      - name: Restore or generate debug keystore
+      - name: Restore debug keystore
         run: |
           if [ -f debug.keystore.base64 ] && [ -s debug.keystore.base64 ]; then
             base64 -d debug.keystore.base64 > debug.keystore || rm -f debug.keystore
@@ -92,17 +92,7 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Build Debug APK
-        shell: bash
-        run: |
-          set -o pipefail
-          if ! gradle assembleDebug --no-daemon --no-configuration-cache --console=plain -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" 2>&1 | tee /tmp/gradle-debug.log; then
-            echo "=== GRADLE FAILURE SUMMARY ==="
-            grep -A 25 "FAILURE: Build failed with an exception" /tmp/gradle-debug.log || tail -n 80 /tmp/gradle-debug.log
-            exit 1
-          fi
-
-      - name: Build Signed Release APK & AAB (if signing secrets configured)
+      - name: Build Signed Release APK & AAB
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -111,16 +101,29 @@ jobs:
         run: |
           set -o pipefail
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "Using repository upload keystore from GitHub Secrets."
             echo "$KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
-            if ! KEYSTORE_PATH="$PWD/my-upload-key.jks" gradle assembleRelease bundleRelease --no-daemon --no-configuration-cache --console=plain -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" 2>&1 | tee /tmp/gradle-release.log; then
-              echo "=== GRADLE RELEASE FAILURE SUMMARY ==="
-              grep -A 25 "FAILURE: Build failed with an exception" /tmp/gradle-release.log || tail -n 80 /tmp/gradle-release.log
-              exit 1
-            fi
-            echo "RELEASE_BUILT=true" >> "$GITHUB_ENV"
+            export KEYSTORE_PATH="$PWD/my-upload-key.jks"
           else
-            echo "Signing secrets not configured; releasing debug-signed APK."
-            echo "RELEASE_BUILT=false" >> "$GITHUB_ENV"
+            echo "No KEYSTORE_BASE64 secret found; generating CI release signing keystore (alias: upload)."
+            export STORE_PASSWORD="meng_release_keystore_pw"
+            export KEY_PASSWORD="meng_release_keystore_pw"
+            export KEYSTORE_PATH="$PWD/my-upload-key.jks"
+            rm -f "$KEYSTORE_PATH"
+            keytool -genkeypair -noprompt \
+              -keystore "$KEYSTORE_PATH" \
+              -storetype PKCS12 \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias upload \
+              -storepass "$STORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" \
+              -dname "CN=Meng Security,O=Meng Security,C=TZ"
+          fi
+
+          if ! gradle assembleRelease bundleRelease --no-daemon --no-configuration-cache --console=plain -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" 2>&1 | tee /tmp/gradle-release.log; then
+            echo "=== GRADLE RELEASE FAILURE SUMMARY ==="
+            grep -A 25 "FAILURE: Build failed with an exception" /tmp/gradle-release.log || tail -n 80 /tmp/gradle-release.log
+            exit 1
           fi
 
       - name: Prepare Release Artifacts
@@ -132,17 +135,8 @@ jobs:
           fi
           echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
 
-          if [ -f app/build/outputs/apk/debug/app-debug.apk ]; then
-            cp app/build/outputs/apk/debug/app-debug.apk "release-artifacts/Meng-Security-${TAG}-debug.apk"
-          fi
-          if [ "$RELEASE_BUILT" = "true" ]; then
-            if [ -f app/build/outputs/apk/release/app-release.apk ]; then
-              cp app/build/outputs/apk/release/app-release.apk "release-artifacts/Meng-Security-${TAG}-release.apk"
-            fi
-            if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
-              cp app/build/outputs/bundle/release/app-release.aab "release-artifacts/Meng-Security-${TAG}-release.aab"
-            fi
-          fi
+          cp app/build/outputs/apk/release/app-release.apk "release-artifacts/Meng-Security-${TAG}-release.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "release-artifacts/Meng-Security-${TAG}-release.aab"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
